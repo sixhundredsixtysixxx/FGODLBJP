@@ -220,7 +220,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
 
         responses = data["response"]
 
-        main.logger.info(f"\n {'=' * 40} \n [+] 登录账号 \n {'=' * 40} ")
+        main.logger.info(f"\n {'=' * 40} \n [+] Logging into account \n {'=' * 40} ")
 
         with open("login.json", "w", encoding="utf-8") as file:
             json.dump(data, file, ensure_ascii=False, indent=4)
@@ -409,7 +409,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                 quantity = remaining_ap_int // 40
                 if quantity == 0:
                     main.logger.info(
-                        f"\n {'=' * 40} \n [+] APが40未満の場合は購入できません (´･ω･`)? \n {'=' * 40} "
+                        f"\n {'=' * 40} \n [+] Cannot purchase if AP is less than 40 (´･ω･`)? \n {'=' * 40} "
                     )
                     return
 
@@ -440,12 +440,12 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                             purchaseNum = resSuccess["purchaseNum"]
 
                             main.logger.info(
-                                f"\n{'=' * 40}\n[+] {purchaseName} x{purchaseNum} 购买成功\n{'=' * 40}"
+                                f"\n{'=' * 40}\n[+] {purchaseName} x{purchaseNum} purchased successfully\n{'=' * 40}"
                             )
                             webhook.shop(purchaseName, purchaseNum)
             else:
                 main.logger.info(
-                    f"\n {'=' * 40} \n [+] ＞︿＜ 青銅の苗木が足りないヽ (*。>Д<)o゜ \n {'=' * 40} "
+                    f"\n {'=' * 40} \n [+] ＞︿＜ Not enough Bronze Saplings ヽ (*。>Д<)o゜ \n {'=' * 40} "
                 )
 
     def LTO_Gacha(self):
@@ -455,7 +455,9 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
         closedAt = 1748404799
 
         if nowAt > closedAt:
-            main.logger.info(f"\n {'=' * 40} \n [+] 期間限定召喚 已结束 \n {'=' * 40} ")
+            main.logger.info(
+                f"\n {'=' * 40} \n [+] Limited Time Summon has ended \n {'=' * 40} "
+            )
             return
 
         gachaId = 6
@@ -470,7 +472,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
         self.builder_.AddParameter("gachaSubId", str(gachaSubId))
 
         main.logger.info(
-            f"\n {'=' * 40} \n [+] 期間限定召喚 GachaId：{gachaId} SubId：{gachaSubId} \n {'=' * 40} "
+            f"\n {'=' * 40} \n [+] Limited Time Summon | GachaId: {gachaId} SubId: {gachaSubId} \n {'=' * 40} "
         )
         data = self.Post(f"{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}")
 
@@ -495,7 +497,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
 
         """
         if nowAt > closedAt:
-            main.logger.info(f"\n {'=' * 40} \n [+] 期間限定召喚 已结束 \n {'=' * 40} ")
+            main.logger.info(f"\n {'=' * 40} \n [+] Limited Time Summon has ended \n {'=' * 40} ")
             return
 
         with open('login.json', 'r', encoding='utf-8') as file:
@@ -521,7 +523,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                 self.builder_.AddParameter('shopIdIndex', '1')
                 self.builder_.AddParameter('gachaSubId', str(gachaSubId))
                 
-                main.logger.info(f"\n {'=' * 40} \n [+] 期間限定召喚 GachaId：{gachaId} SubId：{gachaSubId} \n {'=' * 40} ")
+                main.logger.info(f"\n {'=' * 40} \n [+] Limited Time Summon | GachaId: {gachaId} SubId: {gachaSubId} \n {'=' * 40} ")
                 data = self.Post(f'{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}')
                 
                 responses = data['response']
@@ -548,7 +550,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                 return
 
         if not found_svt:
-            main.logger.info(f"\n {'=' * 40} \n [+] 不满足活动条件..不能参加限定召唤 \n {'=' * 40} ")
+            main.logger.info(f"\n {'=' * 40} \n [+] Event requirements not met.. cannot participate in Limited Time Summon \n {'=' * 40} ")
             return 
             """
 
@@ -570,7 +572,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
         self.builder_.AddParameter("gachaSubId", str(gachaSubId))
 
         main.logger.info(
-            f"\n {'=' * 40} \n [+] 每日免费单抽 GachaId：{gachaId} SubId：{gachaSubId} \n {'=' * 40} "
+            f"\n {'=' * 40} \n [+] Daily Free Single Summon | GachaId: {gachaId} SubId: {gachaSubId} \n {'=' * 40} "
         )
         data = self.Post(f"{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}")
 
@@ -597,7 +599,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
         # SubID判定有点不准了.偶尔错误抽卡失败...等哪天闲暇再修
         gachaSubId = GetGachaSubIdFP()
         main.logger.info(
-            f"\n {'=' * 40} \n [+] 友情卡池ID : {gachaSubId}\n {'=' * 40} "
+            f"\n {'=' * 40} \n [+] Friend Point Summon ID: {gachaSubId}\n {'=' * 40} "
         )
 
         if gachaSubId is None:
@@ -703,7 +705,9 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
         with open("present.json", "w", encoding="utf-8") as file:
             json.dump(data, file, ensure_ascii=False, indent=4)
 
-        main.logger.info(f"\n {'=' * 40} \n [+] 获得礼物盒数据 \n {'=' * 40} ")
+        main.logger.info(
+            f"\n {'=' * 40} \n [+] Retrieved Present Box data \n {'=' * 40} "
+        )
 
     def lq002(self):
         # https://game.fate-go.jp/present/receive?
@@ -764,7 +768,9 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
 
             responses = data["response"]
 
-            main.logger.info(f"\n {'=' * 40} \n [+] 领取成功 \n {'=' * 40} ")
+            main.logger.info(
+                f"\n {'=' * 40} \n [+] Claimed successfully \n {'=' * 40} "
+            )
 
     def lq003(self):
         # https://game.fate-go.jp/shop/purchase
@@ -805,14 +811,14 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                 num_ok = max_base_lim_it_Num - num_value
                 if num_ok == 0:
                     main.logger.info(
-                        f"\n {'=' * 40} \n 每月呼符 你已经兑换过了(´･ω･`) \n {'=' * 40} "
+                        f"\n {'=' * 40} \n Monthly Summon Tickets already exchanged (´･ω･`) \n {'=' * 40} "
                     )
                 else:
                     mana = gdata["cache"]["replaced"]["userGame"][0]["mana"]
                     mana_s = mana // max_base_prices
                     if mana_s == 0:
                         main.logger.info(
-                            f"\n {'=' * 40} \n 魔力棱镜不足(´･ω･`) \n {'=' * 40} "
+                            f"\n {'=' * 40} \n Not enough Mana Prisms (´･ω･`) \n {'=' * 40} "
                         )
                     else:
                         if num_ok > mana_s:
@@ -828,7 +834,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                         responses = data["response"]
                         if num is not None:
                             main.logger.info(
-                                f"\n {'=' * 40} \n 已兑换 {num} 呼符 （每月）\n {'=' * 40} "
+                                f"\n {'=' * 40} \n Exchanged {num} Summon Ticket(s) (Monthly)\n {'=' * 40} "
                             )
                             namegift = "呼符（每月）"
                             name = "呼符"
@@ -840,7 +846,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                 mana_s = mana // max_base_prices
                 if mana_s == 0:
                     main.logger.info(
-                        f"\n {'=' * 40} \n 魔力棱镜不足(´･ω･`) \n {'=' * 40} "
+                        f"\n {'=' * 40} \n Not enough Mana Prisms (´･ω･`) \n {'=' * 40} "
                     )
                 else:
                     if num_ok > mana_s:
@@ -855,7 +861,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
 
                     if num is not None:
                         main.logger.info(
-                            f"\n {'=' * 40} \n 已兑换 {num} 呼符 （每月） \n {'=' * 40} "
+                            f"\n {'=' * 40} \n Exchanged {num} Summon Ticket(s) (Monthly) \n {'=' * 40} "
                         )
                         namegift = "呼符（每月）"
                         name = "呼符"
@@ -886,7 +892,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                         current_time = response_time
                         if current_time > closedAt:
                             main.logger.info(
-                                f"\n {'=' * 40} \n 目前没有 绿方块活动(´･ω･`) \n {'=' * 40} "
+                                f"\n {'=' * 40} \n No Rare Prism campaign currently active (´･ω･`) \n {'=' * 40} "
                             )
                             return
                         else:
@@ -907,13 +913,13 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                                 num_ok = max_base_lim_it_s_Num - num_value
                                 if num_ok == 0:
                                     main.logger.info(
-                                        f"\n {'=' * 40} \n {max_base_name_s}呼符 你已经兑换过了(´･ω･`) \n {'=' * 40} "
+                                        f"\n {'=' * 40} \n {max_base_name_s} Summon Tickets already exchanged (´･ω･`) \n {'=' * 40} "
                                     )
                                     return
                                 else:
                                     if mana_s == 0:
                                         main.logger.info(
-                                            f"\n {'=' * 40} \n 魔力棱镜不足(´･ω･`) \n {'=' * 40} "
+                                            f"\n {'=' * 40} \n Not enough Mana Prisms (´･ω･`) \n {'=' * 40} "
                                         )
                                     else:
                                         if num_ok > mana_s:
@@ -927,7 +933,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                                     )
                                     if num is not None:
                                         main.logger.info(
-                                            f"\n {'=' * 40} \n 已兑换 {num} 呼符 // {max_base_name_s} \n {'=' * 40} "
+                                            f"\n {'=' * 40} \n Exchanged {num} Summon Ticket(s) // {max_base_name_s} \n {'=' * 40} "
                                         )
                                         name = "呼符"
                                         namegift = max_base_name_s
@@ -940,7 +946,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
 
                                 if mana_s == 0:
                                     main.logger.info(
-                                        f"\n {'=' * 40} \n 魔力棱镜不足(´･ω･`) \n {'=' * 40} "
+                                        f"\n {'=' * 40} \n Not enough Mana Prisms (´･ω･`) \n {'=' * 40} "
                                     )
                                     return
                                 else:
@@ -956,7 +962,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                                     )
                                     if num is not None:
                                         main.logger.info(
-                                            f"\n {'=' * 40} \n 已兑换 {num} 呼符 // {max_base_name_s} \n {'=' * 40} "
+                                            f"\n {'=' * 40} \n Exchanged {num} Summon Ticket(s) // {max_base_name_s} \n {'=' * 40} "
                                         )
                                         name = "呼符"
                                         namegift = max_base_name_s
@@ -964,7 +970,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                                         webhook.Present(name, namegift, object_id_count)
                     else:
                         main.logger.info(
-                            f"\n {'=' * 40} \n [+] 和游戏服务器时间戳不一致 \n {'=' * 40}"
+                            f"\n {'=' * 40} \n [+] Timestamp mismatch with game server \n {'=' * 40}"
                         )
 
     def Present(self):
@@ -1051,12 +1057,12 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
                     responses = data["response"]
 
                     main.logger.info(
-                        f"\n {'=' * 40} \n [+] {name} 兑换成功 \n {'=' * 40} "
+                        f"\n {'=' * 40} \n [+] {name} exchanged successfully \n {'=' * 40} "
                     )
 
                     webhook.Present(name, namegift, object_id_count)
 
         else:
             main.logger.info(
-                f"\n {'=' * 40} \n [+] 礼物盒中交換券なし(´･ω･`) \n {'=' * 40} "
+                f"\n {'=' * 40} \n [+] No Exchange Tickets in Present Box (´･ω･`) \n {'=' * 40} "
             )
