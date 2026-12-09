@@ -1,7 +1,7 @@
-name: Fate/Grand Order Login Manager JP
+###name: Fate/Grand Order Login Manager JP
 
-on:
-  workflow_dispatch:
+#on:
+#  workflow_dispatch:
   push:
     branches:
       - master
@@ -75,4 +75,4 @@ jobs:
     permissions:
       actions: write
     steps:
-      - uses: liskin/gh-workflow-keepalive@v1
+;      - uses: liskin/gh-workflow-keepalive@###
