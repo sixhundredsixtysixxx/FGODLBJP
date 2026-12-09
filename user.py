@@ -775,7 +775,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
     def lq003(self):
         # https://game.fate-go.jp/shop/purchase
 
-        url = "https://raw.githubusercontent.com/DNNDHH/GSubList/Main/Shopdate.json"
+        url = "https://api.atlasacademy.io/repo/JP/master/mstShop.json"
         response = requests.get(url)
         fdata = response.json()
         max_base_shop_id = None
@@ -975,9 +975,9 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
 
     def Present(self):
         # 素材交換券
-        response = requests.get("https://api.atlasacademy.io/export/JP/nice_item.json")
+        response = requests.get("https://api.atlasacademy.io/export/JP/nice_item_lang_en.json")
         if response.status_code == 200:
-            with open("nice_item.json", "wb") as f:
+            with open("nice_item_lang_en.json", "wb") as f:
                 f.write(response.content)
 
         with open("present.json", "r", encoding="utf-8") as file:
@@ -1015,7 +1015,7 @@ xCGlz9vV3+AAQ31C2phoyd/QhvpL85p39n6Ibg==
 
         if first_object_id is not None:
 
-            with open("nice_item.json", "r", encoding="utf-8") as file:
+            with open("nice_item_lang_en.json", "r", encoding="utf-8") as file:
                 itemdata = json.load(file)
 
             item_data = next(
