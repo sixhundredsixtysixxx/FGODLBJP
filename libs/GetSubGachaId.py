@@ -5,9 +5,9 @@ import main
 from mytime import GetTimeStamp
 
 def GetGachaSubIdFP():
-    response = requests.get(f"https://raw.githubusercontent.com/DNNDHH/GSubList/Main/update.json");
+    response = requests.get(f"https://api.atlasacademy.io/repo/JP/master/mstGachaSub.json");
     gachaList = json.loads(response.text)
-    url = "https://raw.githubusercontent.com/DNNDHH/GSubList/Main/update.json"
+    url = "https://api.atlasacademy.io/repo/JP/master/mstGachaSub.json"
     headers = {
         "User-Agent": "Mozilla/5.0",
         "Accept": "application/json",
