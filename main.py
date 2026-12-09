@@ -27,7 +27,7 @@ coloredlogs.install(fmt="%(asctime)s %(name)s %(levelname)s %(message)s")
 
 def get_latest_verCode():
     endpoint = (
-        "https://raw.githubusercontent.com/sixhundredsixtysixxx/FGO-JP-NA-VerCode-Extractor/master/jp.json
+        "https://raw.githubusercontent.com/sixhundredsixtysixxx/FGO-JP-NA-VerCode-Extractor/master/jp.json"
     )
     response = requests.get(endpoint).text
     response_data = json.loads(response)
