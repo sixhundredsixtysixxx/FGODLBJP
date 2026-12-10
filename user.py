@@ -171,7 +171,7 @@ class user:
         device_info = os.environ.get('DEVICE_INFO_SECRET')
         appCheck = os.environ.get('APP_CHECK_SECRET')
 
-        private_key_pem = os.environ.get('PRIVATE_KEY_PEM')
+        private_key_pem = os.environ.get('PRIVATE_KEY_PEM', '').replace('\\n', '\n')
         if not private_key_pem:
             raise ValueError("Missing PRIVATE_KEY_PEM environment variable")
 
@@ -359,7 +359,7 @@ class user:
                         webhook.shop(purchaseName, purchaseNum)
         else:
             main.logger.info(
-                f"\n{'=' * 40}\n[+] Not enough Bronze Saplings >︿< ヽ(*。>Д<)o゜\n{'=' * 40}"
+                f"\n{'=' * 40}\n[+] Not enough Blue Bronze Saplings >︿< ヽ(*。>Д<)o゜\n{'=' * 40}"
             )
 
     def LTO_Gacha(self):
@@ -368,7 +368,7 @@ class user:
         closedAt = 1748404799
 
         if nowAt > closedAt:
-            main.logger.info(f"\n{'=' * 40}\n[+] Limited Time Summon has ended\n{'=' * 40}")
+            main.logger.info(f"\n{'=' * 40}\n[+] Limited-Time Summon has ended\n{'=' * 40}")
             return
 
         gachaId = 6
@@ -383,7 +383,7 @@ class user:
         self.builder_.AddParameter('gachaSubId', str(gachaSubId))
 
         main.logger.info(
-            f"\n{'=' * 40}\n[+] Limited Time Summon | GachaId: {gachaId} | SubId: {gachaSubId}\n{'=' * 40}"
+            f"\n{'=' * 40}\n[+] Limited-Time Summon | GachaId: {gachaId} | SubId: {gachaSubId}\n{'=' * 40}"
         )
         data = self.Post(f'{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}')
 
@@ -537,25 +537,27 @@ class user:
             if item['objectId'] in target_ids
         ]
 
+        if not present_ids:
+            main.logger.info(
+                f"\n{'=' * 40}\n[+] No matching presents to claim in Present Box\n{'=' * 40}"
+            )
+            return
+
         with open('JJM.json', 'w', encoding='utf-8') as f:
             json.dump(present_ids, f, ensure_ascii=False, indent=4)
 
         time.sleep(1)
 
-        if os.path.exists('JJM.json'):
-            with open('JJM.json', 'r', encoding='utf-8') as file:
-                datas = json.load(file)
+        msgpack_data = msgpack.packb(present_ids)
+        base64_encoded_data = base64.b64encode(msgpack_data).decode()
 
-            msgpack_data = msgpack.packb(datas)
-            base64_encoded_data = base64.b64encode(msgpack_data).decode()
+        self.builder_.AddParameter('presentIds', base64_encoded_data)
+        self.builder_.AddParameter('itemSelectIdx', '0')
+        self.builder_.AddParameter('itemSelectNum', '0')
 
-            self.builder_.AddParameter('presentIds', base64_encoded_data)
-            self.builder_.AddParameter('itemSelectIdx', '0')
-            self.builder_.AddParameter('itemSelectNum', '0')
+        self.Post(f'{fgourl.server_addr_}/present/receive?_userId={self.user_id_}')
 
-            self.Post(f'{fgourl.server_addr_}/present/receive?_userId={self.user_id_}')
-
-            main.logger.info(f"\n{'=' * 40}\n[+] Claimed presents successfully\n{'=' * 40}")
+        main.logger.info(f"\n{'=' * 40}\n[+] Claimed presents successfully\n{'=' * 40}")
 
     def lq003(self):
         # https://game.fate-go.jp/shop/purchase
