@@ -1,7 +1,7 @@
-###name: Fate/Grand Order Login Manager JP
+name: Fate/Grand Order Login Manager JP
 
-#on:
-#  workflow_dispatch:
+on:
+  workflow_dispatch:
   push:
     branches:
       - master
@@ -9,19 +9,18 @@
     branches:
       - master
   schedule:
-    - cron: 00 19 * * *
-    - cron: 26 22 * * *
-    - cron: 52 01 * * *
-    - cron: 18 05 * * *
-    - cron: 44 08 * * *
-    - cron: 10 12 * * *
-    - cron: 36 15 * * *
+    - cron: 30 19 * * *
+    - cron: 30 22 * * *
+    - cron: 30 01 * * *
+    - cron: 30 04 * * *
+    - cron: 30 07 * * *
+    - cron: 30 10 * * *
+    - cron: 30 15 * * *
+    - cron: 30 16 * * *
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      TZ: America/Mexico_City
     permissions:
       actions: write
 
@@ -46,7 +45,12 @@ jobs:
         run: pip install --upgrade --cache-dir ~/.cache/pip -r requirements.txt --user
 
       - name: Execute Script
-        run: python3 main.py
+        run: |
+          if [[ "${{ github.event.schedule }}" == "30 01 * * *" ]]; then
+              python3 main.py --Free_Gacha
+          else
+              python3 main.py
+          fi
         env:
           userIds: ${{ secrets.GAME_USERIDS }}
           authKeys: ${{ secrets.GAME_AUTHKEYS }}
@@ -75,4 +79,4 @@ jobs:
     permissions:
       actions: write
     steps:
-;      - uses: liskin/gh-workflow-keepalive@###
+      - uses: liskin/gh-workflow-keepalive@v1
