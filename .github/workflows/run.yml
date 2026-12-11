@@ -21,8 +21,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      actions: write
 
     steps:
       - name: Checkout Repository
@@ -45,12 +43,7 @@ jobs:
         run: pip install --upgrade --cache-dir ~/.cache/pip -r requirements.txt --user
 
       - name: Execute Script
-        run: |
-          if [[ "${{ github.event.schedule }}" == "30 01 * * *" ]]; then
-              python3 main.py --Free_Gacha
-          else
-              python3 main.py
-          fi
+        run: python3 main.py
         env:
           userIds: ${{ secrets.GAME_USERIDS }}
           authKeys: ${{ secrets.GAME_AUTHKEYS }}
