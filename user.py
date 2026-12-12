@@ -432,17 +432,26 @@ class user:
         webhook.Free_Gacha(servantArray)
 
     def drawFP(self):
-        # Skip the draw when Friend Points are below the cost of one 10-pull (2000)
+        # The Friend Point Summon has one free 10-pull per day; claim it even
+        # when Friend Points are below the paid cost (2000). login.json's
+        # userGacha entry for gachaId 1 carries freeDrawAt, the last free draw.
         try:
             with open('login.json', 'r', encoding='utf-8') as file:
                 login_data = json.load(file)
             total_fp = login_data['cache']['replaced']['tblUserGame'][0]['friendPoint']
+            free_draw_at = 0
+            for entry in login_data['cache']['replaced'].get('userGacha', []):
+                if entry.get('gachaId') == 1:
+                    free_draw_at = entry.get('freeDrawAt', 0) or 0
+                    break
         except (OSError, KeyError, IndexError, ValueError):
             total_fp = None
+            free_draw_at = 0
 
-        if total_fp is not None and total_fp < 2000:
+        free_available = free_draw_at < int(time.time()) - 86400
+        if total_fp is not None and total_fp < 2000 and not free_available:
             main.logger.info(
-                f"\n{'=' * 40}\n[+] Not enough Friend Points ({total_fp}), skipping Friend Point Summon\n{'=' * 40}"
+                f"\n{'=' * 40}\n[+] Not enough Friend Points ({total_fp}) and no free draw, skipping Friend Point Summon\n{'=' * 40}"
             )
             return
 
