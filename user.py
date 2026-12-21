@@ -33,17 +33,17 @@ class ParameterBuilder:
         self.uid_ = uid
         self.auth_key_ = auth_key
         self.secret_key_ = secret_key
-        self.content_ = ''
+        self.content_ = ""
         self.idempotency_key_ = str(uuid.uuid4())
         self.parameter_list_ = [
-            ('appVer', fgourl.app_ver_),
-            ('authKey', self.auth_key_),
-            ('dataVer', str(fgourl.data_ver_)),
-            ('dateVer', str(fgourl.date_ver_)),
-            ('idempotencyKey', self.idempotency_key_),
-            ('lastAccessTime', str(mytime.GetTimeStamp())),
-            ('userId', self.uid_),
-            ('verCode', fgourl.ver_code_),
+            ("appVer", fgourl.app_ver_),
+            ("authKey", self.auth_key_),
+            ("dataVer", str(fgourl.data_ver_)),
+            ("dateVer", str(fgourl.date_ver_)),
+            ("idempotencyKey", self.idempotency_key_),
+            ("lastAccessTime", str(mytime.GetTimeStamp())),
+            ("userId", self.uid_),
+            ("verCode", fgourl.ver_code_),
         ]
 
     def get_idempotency_key(self):
@@ -54,38 +54,38 @@ class ParameterBuilder:
 
     def Build(self) -> str:
         self.parameter_list_.sort(key=lambda tup: tup[0])
-        temp = ''
+        temp = ""
         for first, second in self.parameter_list_:
             if temp:
-                temp += '&'
-                self.content_ += '&'
+                temp += "&"
+                self.content_ += "&"
             escaped_key = quote_plus(first)
             if not second:
-                temp += first + '='
-                self.content_ += escaped_key + '='
+                temp += first + "="
+                self.content_ += escaped_key + "="
             else:
                 escaped_value = quote_plus(second)
-                temp += first + '=' + second
-                self.content_ += escaped_key + '=' + escaped_value
+                temp += first + "=" + second
+                self.content_ += escaped_key + "=" + escaped_value
 
-        temp += ':' + self.secret_key_
-        self.content_ += '&authCode=' + quote_plus(
-            base64.b64encode(hashlib.sha1(temp.encode('utf-8')).digest())
+        temp += ":" + self.secret_key_
+        self.content_ += "&authCode=" + quote_plus(
+            base64.b64encode(hashlib.sha1(temp.encode("utf-8")).digest())
         )
 
         return self.content_
 
     def Clean(self):
-        self.content_ = ''
+        self.content_ = ""
         self.parameter_list_ = [
-            ('appVer', fgourl.app_ver_),
-            ('authKey', self.auth_key_),
-            ('dataVer', str(fgourl.data_ver_)),
-            ('dateVer', str(fgourl.date_ver_)),
-            ('idempotencyKey', str(uuid.uuid4())),
-            ('lastAccessTime', str(mytime.GetTimeStamp())),
-            ('userId', self.uid_),
-            ('verCode', fgourl.ver_code_),
+            ("appVer", fgourl.app_ver_),
+            ("authKey", self.auth_key_),
+            ("dataVer", str(fgourl.data_ver_)),
+            ("dateVer", str(fgourl.date_ver_)),
+            ("idempotencyKey", str(uuid.uuid4())),
+            ("lastAccessTime", str(mytime.GetTimeStamp())),
+            ("userId", self.uid_),
+            ("verCode", fgourl.ver_code_),
         ]
 
 
@@ -156,7 +156,7 @@ class Bonus:
 
 class user:
     def __init__(self, user_id: str, auth_key: str, secret_key: str):
-        self.name_ = ''
+        self.name_ = ""
         self.user_id_ = int(user_id)
         self.s_ = fgourl.NewSession()
         self.builder_ = ParameterBuilder(user_id, auth_key, secret_key)
@@ -168,24 +168,22 @@ class user:
 
     def topLogin(self):
         DataWebhook = []
-        device_info = os.environ.get('DEVICE_INFO_SECRET')
-        appCheck = os.environ.get('APP_CHECK_SECRET')
+        device_info = os.environ.get("DEVICE_INFO_SECRET")
+        appCheck = os.environ.get("APP_CHECK_SECRET")
 
-        private_key_pem = os.environ.get('PRIVATE_KEY_PEM', '').replace('\\n', '\n')
+        private_key_pem = os.environ.get("PRIVATE_KEY_PEM", "").replace("\\n", "\n")
         if not private_key_pem:
             raise ValueError("Missing PRIVATE_KEY_PEM environment variable")
 
         loaded_private_key = serialization.load_pem_private_key(
-            private_key_pem.encode('utf-8'), password=None, backend=default_backend()
+            private_key_pem.encode("utf-8"), password=None, backend=default_backend()
         )
 
         def sign(uuid_str):
             signature = loaded_private_key.sign(
-                bytes(uuid_str, 'utf-8'),
-                padding.PKCS1v15(),
-                hashes.SHA256()
+                bytes(uuid_str, "utf-8"), padding.PKCS1v15(), hashes.SHA256()
             )
-            return base64.b64encode(signature).decode('utf-8')
+            return base64.b64encode(signature).decode("utf-8")
 
         userid = self.user_id_
         idk = self.builder_.get_idempotency_key()
@@ -193,31 +191,33 @@ class user:
         idempotencyKeySignature = sign(input_string)
 
         lastAccessTime = self.builder_.parameter_list_[5][1]
-        userState = (-int(lastAccessTime) >> 2) ^ self.user_id_ & fgourl.data_server_folder_crc_
+        userState = (
+            -int(lastAccessTime) >> 2
+        ) ^ self.user_id_ & fgourl.data_server_folder_crc_
 
-        self.builder_.AddParameter('assetbundleFolder', fgourl.asset_bundle_folder_)
-        self.builder_.AddParameter('idempotencyKeySignature', idempotencyKeySignature)
-        self.builder_.AddParameter('deviceInfo', device_info)
-        self.builder_.AddParameter('appCheckErrorMessage', appCheck)
-        self.builder_.AddParameter('isTerminalLogin', '1')
-        self.builder_.AddParameter('userState', str(userState))
+        self.builder_.AddParameter("assetbundleFolder", fgourl.asset_bundle_folder_)
+        self.builder_.AddParameter("idempotencyKeySignature", idempotencyKeySignature)
+        self.builder_.AddParameter("deviceInfo", device_info)
+        self.builder_.AddParameter("appCheckErrorMessage", appCheck)
+        self.builder_.AddParameter("isTerminalLogin", "1")
+        self.builder_.AddParameter("userState", str(userState))
 
-        data = self.Post(f'{fgourl.server_addr_}/login/top?_userId={self.user_id_}')
+        data = self.Post(f"{fgourl.server_addr_}/login/top?_userId={self.user_id_}")
 
         main.logger.info(f"\n{'=' * 40}\n[+] Logging into account\n{'=' * 40}")
 
-        with open('login.json', 'w', encoding='utf-8') as file:
+        with open("login.json", "w", encoding="utf-8") as file:
             json.dump(data, file, ensure_ascii=False, indent=4)
 
-        user_game = data['cache']['replaced']['userGame'][0]
-        self.name_ = hashlib.md5(user_game['name'].encode('utf-8')).hexdigest()
-        stone = user_game['stone']
-        lv = user_game['lv']
+        user_game = data["cache"]["replaced"]["userGame"][0]
+        self.name_ = hashlib.md5(user_game["name"].encode("utf-8")).hexdigest()
+        stone = user_game["stone"]
+        lv = user_game["lv"]
 
         # Single-pass lookup for inventory items
         item_map = {
-            item['itemId']: item['num']
-            for item in data['cache']['replaced']['userItem']
+            item["itemId"]: item["num"]
+            for item in data["cache"]["replaced"]["userItem"]
         }
 
         rewards = Rewards(
@@ -235,16 +235,16 @@ class user:
         )
         DataWebhook.append(rewards)
 
-        user_login = data['cache']['updated']['userLogin'][0]
-        login_days = user_login['seqLoginCount']
-        total_days = user_login['totalLoginCount']
-        name1 = user_game['name']
-        fpids1 = user_game['friendCode']
+        user_login = data["cache"]["updated"]["userLogin"][0]
+        login_days = user_login["seqLoginCount"]
+        total_days = user_login["totalLoginCount"]
+        name1 = user_game["name"]
+        fpids1 = user_game["friendCode"]
 
-        act_max = user_game['actMax']
-        act_recover_at = user_game['actRecoverAt']
-        carryOverActPoint = user_game['carryOverActPoint']
-        serverTime = data['cache']['serverTime']
+        act_max = user_game["actMax"]
+        act_recover_at = user_game["actRecoverAt"]
+        carryOverActPoint = user_game["carryOverActPoint"]
+        serverTime = data["cache"]["serverTime"]
         ap_points = act_recover_at - serverTime
         remaining_ap = 0
 
@@ -257,8 +257,8 @@ class user:
 
         now_act = act_max - (act_recover_at - mytime.GetTimeStamp()) / 300
 
-        add_fp = data['response'][0]['success']['addFriendPoint']
-        total_fp = data['cache']['replaced']['tblUserGame'][0]['friendPoint']
+        add_fp = data["response"][0]["success"]["addFriendPoint"]
+        total_fp = data["cache"]["replaced"]["tblUserGame"][0]["friendPoint"]
 
         login = Login(
             self.name_,
@@ -275,23 +275,27 @@ class user:
         )
         DataWebhook.append(login)
 
-        success_data = data['response'][0]['success']
-        if 'seqLoginBonus' in success_data:
-            seq_bonus = success_data['seqLoginBonus'][0]
-            bonus_message = seq_bonus['message']
-            items = [f'{i["name"]} x{i["num"]}' for i in seq_bonus['items']]
+        success_data = data["response"][0]["success"]
+        if "seqLoginBonus" in success_data:
+            seq_bonus = success_data["seqLoginBonus"][0]
+            bonus_message = seq_bonus["message"]
+            items = [f'{i["name"]} x{i["num"]}' for i in seq_bonus["items"]]
             items_camp_bonus = []
 
-            if 'campaignbonus' in success_data:
-                camp_bonus = success_data['campaignbonus'][0]
-                bonus_name = camp_bonus['name']
-                bonus_detail = camp_bonus['detail']
-                items_camp_bonus = [f'{i["name"]} x{i["num"]}' for i in camp_bonus['items']]
+            if "campaignbonus" in success_data:
+                camp_bonus = success_data["campaignbonus"][0]
+                bonus_name = camp_bonus["name"]
+                bonus_detail = camp_bonus["detail"]
+                items_camp_bonus = [
+                    f'{i["name"]} x{i["num"]}' for i in camp_bonus["items"]
+                ]
             else:
                 bonus_name = None
                 bonus_detail = None
 
-            bonus = Bonus(bonus_message, items, bonus_name, bonus_detail, items_camp_bonus)
+            bonus = Bonus(
+                bonus_message, items, bonus_name, bonus_detail, items_camp_bonus
+            )
             DataWebhook.append(bonus)
         else:
             DataWebhook.append("No Bonus")
@@ -299,17 +303,21 @@ class user:
         webhook.topLogin(DataWebhook)
 
     def buyBlueApple(self):
-        with open('login.json', 'r', encoding='utf-8') as file:
+        with open("login.json", "r", encoding="utf-8") as file:
             data = json.load(file)
 
-        user_game = data['cache']['replaced']['userGame'][0]
-        actRecoverAt = user_game['actRecoverAt']
-        actMax = user_game['actMax']
-        carryOverActPoint = user_game['carryOverActPoint']
-        serverTime = data['cache']['serverTime']
+        user_game = data["cache"]["replaced"]["userGame"][0]
+        actRecoverAt = user_game["actRecoverAt"]
+        actMax = user_game["actMax"]
+        carryOverActPoint = user_game["carryOverActPoint"]
+        serverTime = data["cache"]["serverTime"]
 
         bluebronzesapling = next(
-            (item['num'] for item in data['cache']['replaced']['userItem'] if item['itemId'] == 103),
+            (
+                item["num"]
+                for item in data["cache"]["replaced"]["userItem"]
+                if item["itemId"] == 103
+            ),
             0,
         )
 
@@ -335,14 +343,16 @@ class user:
 
             num_to_purchase = min(bluebronzesapling, quantity)
 
-            self.builder_.AddParameter('id', '13000000')
-            self.builder_.AddParameter('num', str(num_to_purchase))
+            self.builder_.AddParameter("id", "13000000")
+            self.builder_.AddParameter("num", str(num_to_purchase))
 
-            data = self.Post(f'{fgourl.server_addr_}/shop/purchase?_userId={self.user_id_}')
+            data = self.Post(
+                f"{fgourl.server_addr_}/shop/purchase?_userId={self.user_id_}"
+            )
 
-            for response in data['response']:
-                resCode = response['resCode']
-                resSuccess = response['success']
+            for response in data["response"]:
+                resCode = response["resCode"]
+                resSuccess = response["success"]
                 nid = response["nid"]
 
                 if resCode != "00":
@@ -350,8 +360,8 @@ class user:
 
                 if nid == "purchase":
                     if "purchaseName" in resSuccess and "purchaseNum" in resSuccess:
-                        purchaseName = resSuccess['purchaseName']
-                        purchaseNum = resSuccess['purchaseNum']
+                        purchaseName = resSuccess["purchaseName"]
+                        purchaseNum = resSuccess["purchaseNum"]
 
                         main.logger.info(
                             f"\n{'=' * 40}\n[+] Exchanged {purchaseName} x{purchaseNum} successfully\n{'=' * 40}"
@@ -368,34 +378,36 @@ class user:
         closedAt = 1748404799
 
         if nowAt > closedAt:
-            main.logger.info(f"\n{'=' * 40}\n[+] Limited-Time Summon has ended\n{'=' * 40}")
+            main.logger.info(
+                f"\n{'=' * 40}\n[+] Limited-Time Summon has ended\n{'=' * 40}"
+            )
             return
 
         gachaId = 6
         gachaSubId = 4
 
-        self.builder_.AddParameter('storyAdjustIds', '[]')
-        self.builder_.AddParameter('selectBonusList', '')
-        self.builder_.AddParameter('gachaId', str(gachaId))
-        self.builder_.AddParameter('num', '10')
-        self.builder_.AddParameter('ticketItemId', '0')
-        self.builder_.AddParameter('shopIdIndex', '1')
-        self.builder_.AddParameter('gachaSubId', str(gachaSubId))
+        self.builder_.AddParameter("storyAdjustIds", "[]")
+        self.builder_.AddParameter("selectBonusList", "")
+        self.builder_.AddParameter("gachaId", str(gachaId))
+        self.builder_.AddParameter("num", "10")
+        self.builder_.AddParameter("ticketItemId", "0")
+        self.builder_.AddParameter("shopIdIndex", "1")
+        self.builder_.AddParameter("gachaSubId", str(gachaSubId))
 
         main.logger.info(
             f"\n{'=' * 40}\n[+] Limited-Time Summon | GachaId: {gachaId} | SubId: {gachaSubId}\n{'=' * 40}"
         )
-        data = self.Post(f'{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}')
+        data = self.Post(f"{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}")
 
         servantArray = []
-        for response in data['response']:
-            if response['resCode'] != "00":
+        for response in data["response"]:
+            if response["resCode"] != "00":
                 continue
 
-            resSuccess = response['success']
+            resSuccess = response["success"]
             if "gachaInfos" in resSuccess:
-                for info in resSuccess['gachaInfos']:
-                    servantArray.append(gacha.gachaInfoServant(info['objectId']))
+                for info in resSuccess["gachaInfos"]:
+                    servantArray.append(gacha.gachaInfoServant(info["objectId"]))
 
         webhook.LTO_Gacha(servantArray)
 
@@ -404,30 +416,30 @@ class user:
         gachaSubId = 0
 
         self.builder_.AddParameter(
-            'storyAdjustIds',
-            '[31011,31111,31211,31311,31411,31511,31611,31711,31811,31911,32011,32111,32121,32131,32141,32151,32161,32171,32181,32191,32201,32211,32221,32231,32241,32251]',
+            "storyAdjustIds",
+            "[31011,31111,31211,31311,31411,31511,31611,31711,31811,31911,32011,32111,32121,32131,32141,32151,32161,32171,32181,32191,32201,32211,32221,32231,32241,32251]",
         )
-        self.builder_.AddParameter('selectBonusList', '')
-        self.builder_.AddParameter('gachaId', str(gachaId))
-        self.builder_.AddParameter('num', '1')
-        self.builder_.AddParameter('ticketItemId', '0')
-        self.builder_.AddParameter('shopIdIndex', '1')
-        self.builder_.AddParameter('gachaSubId', str(gachaSubId))
+        self.builder_.AddParameter("selectBonusList", "")
+        self.builder_.AddParameter("gachaId", str(gachaId))
+        self.builder_.AddParameter("num", "1")
+        self.builder_.AddParameter("ticketItemId", "0")
+        self.builder_.AddParameter("shopIdIndex", "1")
+        self.builder_.AddParameter("gachaSubId", str(gachaSubId))
 
         main.logger.info(
             f"\n{'=' * 40}\n[+] Daily Free Single Summon | GachaId: {gachaId} | SubId: {gachaSubId}\n{'=' * 40}"
         )
-        data = self.Post(f'{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}')
+        data = self.Post(f"{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}")
 
         servantArray = []
-        for response in data['response']:
-            if response['resCode'] != "00":
+        for response in data["response"]:
+            if response["resCode"] != "00":
                 continue
 
-            resSuccess = response['success']
+            resSuccess = response["success"]
             if "gachaInfos" in resSuccess:
-                for info in resSuccess['gachaInfos']:
-                    servantArray.append(gacha.gachaInfoServant(info['objectId']))
+                for info in resSuccess["gachaInfos"]:
+                    servantArray.append(gacha.gachaInfoServant(info["objectId"]))
 
         webhook.Free_Gacha(servantArray)
 
@@ -436,13 +448,13 @@ class user:
         # when Friend Points are below the paid cost (2000). login.json's
         # userGacha entry for gachaId 1 carries freeDrawAt, the last free draw.
         try:
-            with open('login.json', 'r', encoding='utf-8') as file:
+            with open("login.json", "r", encoding="utf-8") as file:
                 login_data = json.load(file)
-            total_fp = login_data['cache']['replaced']['tblUserGame'][0]['friendPoint']
+            total_fp = login_data["cache"]["replaced"]["tblUserGame"][0]["friendPoint"]
             free_draw_at = 0
-            for entry in login_data['cache']['replaced'].get('userGacha', []):
-                if entry.get('gachaId') == 1:
-                    free_draw_at = entry.get('freeDrawAt', 0) or 0
+            for entry in login_data["cache"]["replaced"].get("userGacha", []):
+                if entry.get("gachaId") == 1:
+                    free_draw_at = entry.get("freeDrawAt", 0) or 0
                     break
         except (OSError, KeyError, IndexError, ValueError):
             total_fp = None
@@ -464,41 +476,43 @@ class user:
 
         # SubId detection can occasionally be inaccurate and cause a failed summon; fix later when free
         gachaSubId = GetGachaSubIdFP()
-        main.logger.info(f"\n{'=' * 40}\n[+] Friend Point Summon ID: {gachaSubId}\n{'=' * 40}")
+        main.logger.info(
+            f"\n{'=' * 40}\n[+] Friend Point Summon ID: {gachaSubId}\n{'=' * 40}"
+        )
 
         if gachaSubId is None:
             gachaSubId = 0
 
-        self.builder_.AddParameter('storyAdjustIds', '[]')
-        self.builder_.AddParameter('selectBonusList', '')
-        self.builder_.AddParameter('gachaId', '1')
-        self.builder_.AddParameter('num', '10')
-        self.builder_.AddParameter('ticketItemId', '0')
-        self.builder_.AddParameter('shopIdIndex', '1')
-        self.builder_.AddParameter('gachaSubId', str(gachaSubId))
+        self.builder_.AddParameter("storyAdjustIds", "[]")
+        self.builder_.AddParameter("selectBonusList", "")
+        self.builder_.AddParameter("gachaId", "1")
+        self.builder_.AddParameter("num", "10")
+        self.builder_.AddParameter("ticketItemId", "0")
+        self.builder_.AddParameter("shopIdIndex", "1")
+        self.builder_.AddParameter("gachaSubId", str(gachaSubId))
 
-        data = self.Post(f'{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}')
+        data = self.Post(f"{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}")
 
         servantArray = []
         missionArray = []
 
-        for response in data['response']:
-            if response['resCode'] != "00":
+        for response in data["response"]:
+            if response["resCode"] != "00":
                 continue
 
-            resSuccess = response['success']
+            resSuccess = response["success"]
             if "gachaInfos" in resSuccess:
-                for info in resSuccess['gachaInfos']:
-                    servantArray.append(gacha.gachaInfoServant(info['objectId']))
+                for info in resSuccess["gachaInfos"]:
+                    servantArray.append(gacha.gachaInfoServant(info["objectId"]))
 
             if "eventMissionAnnounce" in resSuccess:
                 for mission in resSuccess["eventMissionAnnounce"]:
                     missionArray.append(
                         gacha.EventMission(
-                            mission['message'],
-                            mission['progressFrom'],
-                            mission['progressTo'],
-                            mission['condition'],
+                            mission["message"],
+                            mission["progressFrom"],
+                            mission["progressTo"],
+                            mission["condition"],
                         )
                     )
 
@@ -507,64 +521,93 @@ class user:
     def LTO_drawFP(self):
         # "Spring New Master Support Campaign 2026!" Pickup Summon period: Mar 30, 2026 (Mon) 18:00 - Apr 13, 2026 (Mon) 12:59
         def setup_parameters(gachaId, gachaSubId):
-            self.builder_.AddParameter('storyAdjustIds', '[]')
-            self.builder_.AddParameter('selectBonusList', '')
-            self.builder_.AddParameter('gachaId', gachaId)
-            self.builder_.AddParameter('num', '10')
-            self.builder_.AddParameter('ticketItemId', '0')
-            self.builder_.AddParameter('shopIdIndex', '1')
-            self.builder_.AddParameter('gachaSubId', gachaSubId)
+            self.builder_.AddParameter("storyAdjustIds", "[]")
+            self.builder_.AddParameter("selectBonusList", "")
+            self.builder_.AddParameter("gachaId", gachaId)
+            self.builder_.AddParameter("num", "10")
+            self.builder_.AddParameter("ticketItemId", "0")
+            self.builder_.AddParameter("shopIdIndex", "1")
+            self.builder_.AddParameter("gachaSubId", gachaSubId)
 
-        gachaIds = ['20', '21', '22', '23', '24', '25']
-        gachaSubIds = ['8', '8', '4', '4', '2', '2']
+        gachaIds = ["20", "21", "22", "23", "24", "25"]
+        gachaSubIds = ["8", "8", "4", "4", "2", "2"]
         for gachaId, gachaSubId in zip(gachaIds, gachaSubIds):
             time.sleep(2)
             setup_parameters(gachaId, gachaSubId)
 
-            data = self.Post(f'{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}')
+            data = self.Post(
+                f"{fgourl.server_addr_}/gacha/draw?_userId={self.user_id_}"
+            )
 
             servantArray = []
-            for response in data['response']:
-                if response['resCode'] != "00":
+            for response in data["response"]:
+                if response["resCode"] != "00":
                     continue
 
-                resSuccess = response['success']
+                resSuccess = response["success"]
                 if "gachaInfos" in resSuccess:
-                    for info in resSuccess['gachaInfos']:
-                        servantArray.append(gacha.gachaInfoServant(info['objectId']))
+                    for info in resSuccess["gachaInfos"]:
+                        servantArray.append(gacha.gachaInfoServant(info["objectId"]))
 
             webhook.LTO_Gacha(servantArray)
 
     def topHome(self):
-        self.Post(f'{fgourl.server_addr_}/home/top?_userId={self.user_id_}')
+        self.Post(f"{fgourl.server_addr_}/home/top?_userId={self.user_id_}")
 
         time.sleep(2)
-        self.Post(f'{fgourl.server_addr_}/externalPayment/reflect?_userId={self.user_id_}')
+        self.Post(
+            f"{fgourl.server_addr_}/externalPayment/reflect?_userId={self.user_id_}"
+        )
         time.sleep(1)
-        self.Post(f'{fgourl.server_addr_}/externalPayment/reflect?_userId={self.user_id_}')
+        self.Post(
+            f"{fgourl.server_addr_}/externalPayment/reflect?_userId={self.user_id_}"
+        )
 
     def lq001(self):
         # https://game.fate-go.jp/present/list?
-        data = self.Post(f'{fgourl.server_addr_}/present/list?_userId={self.user_id_}')
+        data = self.Post(f"{fgourl.server_addr_}/present/list?_userId={self.user_id_}")
 
-        with open('present.json', 'w', encoding='utf-8') as file:
+        with open("present.json", "w", encoding="utf-8") as file:
             json.dump(data, file, ensure_ascii=False, indent=4)
 
         main.logger.info(f"\n{'=' * 40}\n[+] Retrieved Present Box data\n{'=' * 40}")
 
     def lq002(self):
         # https://game.fate-go.jp/present/receive?
-        with open('login.json', 'r', encoding='utf-8') as f:
+        with open("login.json", "r", encoding="utf-8") as f:
             data = json.load(f)
 
         target_ids = {
-            2, 6, 11, 16, 3, 46, 18, 48, 4001, 100, 101, 102, 103, 104,
-            1, 4, 7998, 7999, 1000, 2000, 6999, 9570400, 9670400, 9670500, 9570500,
+            2,
+            6,
+            11,
+            16,
+            3,
+            46,
+            18,
+            48,
+            4001,
+            100,
+            101,
+            102,
+            103,
+            104,
+            1,
+            4,
+            7998,
+            7999,
+            1000,
+            2000,
+            6999,
+            9570400,
+            9670400,
+            9670500,
+            9570500,
         }
         present_ids = [
-            str(item['presentId'])
-            for item in data['cache']['replaced']['userPresentBox']
-            if item['objectId'] in target_ids
+            str(item["presentId"])
+            for item in data["cache"]["replaced"]["userPresentBox"]
+            if item["objectId"] in target_ids
         ]
 
         if not present_ids:
@@ -573,7 +616,7 @@ class user:
             )
             return
 
-        with open('JJM.json', 'w', encoding='utf-8') as f:
+        with open("JJM.json", "w", encoding="utf-8") as f:
             json.dump(present_ids, f, ensure_ascii=False, indent=4)
 
         time.sleep(1)
@@ -581,17 +624,17 @@ class user:
         msgpack_data = msgpack.packb(present_ids)
         base64_encoded_data = base64.b64encode(msgpack_data).decode()
 
-        self.builder_.AddParameter('presentIds', base64_encoded_data)
-        self.builder_.AddParameter('itemSelectIdx', '0')
-        self.builder_.AddParameter('itemSelectNum', '0')
+        self.builder_.AddParameter("presentIds", base64_encoded_data)
+        self.builder_.AddParameter("itemSelectIdx", "0")
+        self.builder_.AddParameter("itemSelectNum", "0")
 
-        self.Post(f'{fgourl.server_addr_}/present/receive?_userId={self.user_id_}')
+        self.Post(f"{fgourl.server_addr_}/present/receive?_userId={self.user_id_}")
 
         main.logger.info(f"\n{'=' * 40}\n[+] Claimed presents successfully\n{'=' * 40}")
 
     def lq003(self):
         # https://game.fate-go.jp/shop/purchase
-        url = 'https://api.atlasacademy.io/repo/JP/master/mstShop.json'
+        url = "https://api.atlasacademy.io/repo/JP/master/mstShop.json"
         response = requests.get(url, timeout=15)
         response.raise_for_status()
         fdata = response.json()
@@ -602,13 +645,13 @@ class user:
         max_base_lim_it_s_Num = None
         max_base_prices = None
         max_base_prices_s = None
-        max_base_name_s = 'Event'
+        max_base_name_s = "Event"
 
         for item in fdata:
-            if 4001 in item.get('targetIds', []) and item.get('flag') == 4096:
-                base_shop_id = item.get('baseShopId')
-                base_lim_it_Num = item.get('limitNum')
-                base_prices = item.get('prices')[0]
+            if 4001 in item.get("targetIds", []) and item.get("flag") == 4096:
+                base_shop_id = item.get("baseShopId")
+                base_lim_it_Num = item.get("limitNum")
+                base_prices = item.get("prices")[0]
 
                 if max_base_shop_id is None or base_shop_id > max_base_shop_id:
                     max_base_shop_id = base_shop_id
@@ -617,21 +660,27 @@ class user:
 
         if max_base_shop_id is not None:
             shopId = max_base_shop_id
-            with open('login.json', 'r', encoding='utf-8') as file:
+            with open("login.json", "r", encoding="utf-8") as file:
                 gdata = json.load(file)
 
             num_value = next(
                 (
-                    item.get('num')
-                    for item in gdata.get('cache', {}).get('updated', {}).get('userShop', [])
-                    if item.get('shopId') == shopId
+                    item.get("num")
+                    for item in gdata.get("cache", {})
+                    .get("updated", {})
+                    .get("userShop", [])
+                    if item.get("shopId") == shopId
                 ),
                 None,
             )
 
-            mana = gdata['cache']['replaced']['userGame'][0]['mana']
+            mana = gdata["cache"]["replaced"]["userGame"][0]["mana"]
             mana_s = mana // max_base_prices
-            num_ok = max_base_lim_it_Num - num_value if num_value is not None else max_base_lim_it_Num
+            num_ok = (
+                max_base_lim_it_Num - num_value
+                if num_value is not None
+                else max_base_lim_it_Num
+            )
 
             if num_ok == 0:
                 main.logger.info(
@@ -643,9 +692,11 @@ class user:
                 )
             else:
                 num = min(num_ok, mana_s)
-                self.builder_.AddParameter('id', str(shopId))
-                self.builder_.AddParameter('num', str(num))
-                self.Post(f'{fgourl.server_addr_}/shop/purchase?_userId={self.user_id_}')
+                self.builder_.AddParameter("id", str(shopId))
+                self.builder_.AddParameter("num", str(num))
+                self.Post(
+                    f"{fgourl.server_addr_}/shop/purchase?_userId={self.user_id_}"
+                )
 
                 main.logger.info(
                     f"\n{'=' * 40}\nExchanged {num} Summon Ticket(s) (Monthly)\n{'=' * 40}"
@@ -653,14 +704,14 @@ class user:
                 webhook.Present("Summon Ticket", "Summon Ticket (Monthly)", num)
 
         for item in fdata:
-            if 4001 in item.get('targetIds', []) and item.get('flag') == 2048:
-                base_shop_s_id = item.get('baseShopId')
-                base_lim_it_s_Num = item.get('limitNum')
-                base_prices_s = item.get('prices')[0]
-                base_name_s = item.get('detail', '')
-                match = re.search(r'\u3010(.*?)\u3011', base_name_s or "")
+            if 4001 in item.get("targetIds", []) and item.get("flag") == 2048:
+                base_shop_s_id = item.get("baseShopId")
+                base_lim_it_s_Num = item.get("limitNum")
+                base_prices_s = item.get("prices")[0]
+                base_name_s = item.get("detail", "")
+                match = re.search(r"\u3010(.*?)\u3011", base_name_s or "")
                 if not match:
-                    match = re.search(r'\[(.*?)\]', base_name_s or "")
+                    match = re.search(r"\[(.*?)\]", base_name_s or "")
                 base_name_ss = match.group(1) if match else (base_name_s or "")
 
                 if max_base_shop_s_id is None or base_shop_s_id > max_base_shop_s_id:
@@ -672,8 +723,8 @@ class user:
         if max_base_shop_s_id is not None:
             shopId = max_base_shop_s_id
             for item in fdata:
-                if item.get('baseShopId') == max_base_shop_s_id:
-                    closedAt = item.get('closedAt')
+                if item.get("baseShopId") == max_base_shop_s_id:
+                    closedAt = item.get("closedAt")
                     response_time = mytime.GetTimeStamp()
                     if response_time > 1700000000:
                         if response_time > closedAt:
@@ -682,16 +733,18 @@ class user:
                             )
                             return
 
-                        with open('login.json', 'r', encoding='utf-8') as file:
+                        with open("login.json", "r", encoding="utf-8") as file:
                             gdata = json.load(file)
 
-                        mana = gdata['cache']['replaced']['userGame'][0]['mana']
+                        mana = gdata["cache"]["replaced"]["userGame"][0]["mana"]
                         mana_s = mana // max_base_prices_s
                         num_value = next(
                             (
-                                u_item.get('num')
-                                for u_item in gdata.get('cache', {}).get('updated', {}).get('userShop', [])
-                                if u_item.get('shopId') == shopId
+                                u_item.get("num")
+                                for u_item in gdata.get("cache", {})
+                                .get("updated", {})
+                                .get("userShop", [])
+                                if u_item.get("shopId") == shopId
                             ),
                             None,
                         )
@@ -713,9 +766,11 @@ class user:
                             return
 
                         num = min(num_ok, mana_s)
-                        self.builder_.AddParameter('id', str(shopId))
-                        self.builder_.AddParameter('num', str(num))
-                        self.Post(f'{fgourl.server_addr_}/shop/purchase?_userId={self.user_id_}')
+                        self.builder_.AddParameter("id", str(shopId))
+                        self.builder_.AddParameter("num", str(num))
+                        self.Post(
+                            f"{fgourl.server_addr_}/shop/purchase?_userId={self.user_id_}"
+                        )
 
                         main.logger.info(
                             f"\n{'=' * 40}\nExchanged {num} Summon Ticket(s) // {max_base_name_s}\n{'=' * 40}"
@@ -735,22 +790,24 @@ class user:
             timeout=15,
         )
         if response.status_code == 200:
-            with open("nice_item_lang_en.json", 'wb') as f:
+            with open("nice_item_lang_en.json", "wb") as f:
                 f.write(response.content)
 
-        with open('present.json', 'r', encoding='utf-8') as file:
+        with open("present.json", "r", encoding="utf-8") as file:
             data = json.load(file)
 
-        user_present_box = data.get('cache', {}).get('replaced', {}).get('userPresentBox', [])
+        user_present_box = (
+            data.get("cache", {}).get("replaced", {}).get("userPresentBox", [])
+        )
 
         first_object_id = None
         object_id_count = 0
         presentIds = []
 
         for item in user_present_box:
-            if item.get('giftType') == 2:
-                object_id = item.get('objectId')
-                presentId = item.get('presentId')
+            if item.get("giftType") == 2:
+                object_id = item.get("objectId")
+                presentId = item.get("presentId")
 
                 if object_id and 10000 <= object_id <= 20000:
                     if first_object_id is None:
@@ -761,37 +818,44 @@ class user:
                     presentIds.append(int(presentId))
 
         if first_object_id is not None:
-            with open('Ticket.json', 'w', encoding='utf-8') as f:
+            with open("Ticket.json", "w", encoding="utf-8") as f:
                 json.dump(presentIds, f, ensure_ascii=False)
 
-            with open('nice_item_lang_en.json', 'r', encoding='utf-8') as file:
+            with open("nice_item_lang_en.json", "r", encoding="utf-8") as file:
                 itemdata = json.load(file)
 
-            item_data = next((item for item in itemdata if item.get('id') == first_object_id), None)
+            item_data = next(
+                (item for item in itemdata if item.get("id") == first_object_id), None
+            )
 
             if item_data:
-                name = item_data.get('name', 'None')
-                item_selects = item_data.get('itemSelects', [])
+                name = item_data.get("name", "None")
+                item_selects = item_data.get("itemSelects", [])
 
                 if item_selects:
                     random_item = random.choice(item_selects)
-                    idxs = random_item.get('idx')
-                    gifts = random_item.get('gifts', [])
+                    idxs = random_item.get("idx")
+                    gifts = random_item.get("gifts", [])
 
-                    gift_object_id = gifts[-1].get('objectId') if gifts else None
+                    gift_object_id = gifts[-1].get("objectId") if gifts else None
                     item_name = next(
-                        (item for item in itemdata if item.get('id') == gift_object_id), None
+                        (item for item in itemdata if item.get("id") == gift_object_id),
+                        None,
                     )
-                    namegift = item_name.get('originalName', 'None') if item_name else 'None'
+                    namegift = (
+                        item_name.get("originalName", "None") if item_name else "None"
+                    )
 
                     msgpack_data = msgpack.packb(presentIds)
                     base64_encoded_data = base64.b64encode(msgpack_data).decode()
 
-                    self.builder_.AddParameter('presentIds', base64_encoded_data)
-                    self.builder_.AddParameter('itemSelectIdx', str(idxs))
-                    self.builder_.AddParameter('itemSelectNum', str(object_id_count))
+                    self.builder_.AddParameter("presentIds", base64_encoded_data)
+                    self.builder_.AddParameter("itemSelectIdx", str(idxs))
+                    self.builder_.AddParameter("itemSelectNum", str(object_id_count))
 
-                    self.Post(f'{fgourl.server_addr_}/present/receive?_userId={self.user_id_}')
+                    self.Post(
+                        f"{fgourl.server_addr_}/present/receive?_userId={self.user_id_}"
+                    )
 
                     main.logger.info(
                         f"\n{'=' * 40}\n[+] Exchanged {name} successfully\n{'=' * 40}"
