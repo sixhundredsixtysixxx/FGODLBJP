@@ -25,24 +25,42 @@ logger = logging.getLogger("FGO Daily Login")
 coloredlogs.install(fmt="%(asctime)s %(name)s %(levelname)s %(message)s")
 
 
-def get_latest_verCode():
+_version_data = None
+
+
+def _get_version_data():
+    global _version_data
+    if _version_data is not None:
+        return _version_data
     endpoint = (
         "https://raw.githubusercontent.com/sixhundredsixtysixxx/FGO-JP-NA-VerCode-Extractor/refs/heads/master/jp.json"
     )
-    response = requests.get(endpoint).text
-    response_data = json.loads(response)
+    last_error = None
+    for attempt in range(3):
+        response = None
+        try:
+            response = requests.get(endpoint, timeout=15)
+            response.raise_for_status()
+            _version_data = json.loads(response.text)
+            return _version_data
+        except Exception as ex:
+            last_error = ex
+            snippet = response.text[:200] if response is not None else ""
+            logger.warning(
+                f"Version fetch attempt {attempt + 1}/3 failed: {ex} "
+                f"response starts: {snippet!r}"
+            )
+            if attempt < 2:
+                time.sleep(5)
+    raise RuntimeError(f"Could not fetch jp.json after 3 attempts: {last_error}")
 
-    return response_data["verCode"]
+
+def get_latest_verCode():
+    return _get_version_data()["verCode"]
 
 
 def get_latest_appver():
-    endpoint = (
-        "https://raw.githubusercontent.com/sixhundredsixtysixxx/FGO-JP-NA-VerCode-Extractor/refs/heads/master/jp.json"
-    )
-    response = requests.get(endpoint).text
-    response_data = json.loads(response)
-
-    return response_data["appVer"]
+    return _get_version_data()["appVer"]
 
 
 def main():
